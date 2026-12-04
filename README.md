@@ -1,86 +1,94 @@
-# ItaPet 🐾 - Gestão Animal Inteligente (Plataforma Web Oficial)
+# ItaPet 🐾 — Portal Web & PWA de Gestão Animal (Itaiópolis - SC)
 
-O **ItaPet** é a plataforma oficial desenvolvida para a prefeitura de **Itaiópolis - SC**, focada na digitalização, desburocratização e monitoramento da população animal do município. O sistema conecta cidadãos e a equipe veterinária municipal em um ecossistema integrado de cadastro, carteirinha digital com QR Code, acompanhamento de vacinas, rastreamento por microchip e feira de adoção.
+O **ItaPet** é a plataforma web oficial da Prefeitura Municipal de **Itaiópolis - SC** (Secretaria de Agricultura e Meio Ambiente) para identificação animal, carteira digital com QR Code, registro de vacinas, controle de microchips, mutirão de castração e feira de adoção responsável.
 
----
-
-## 🌟 Transição para a Web
-
-Originalmente concebido como aplicativo móvel, o **ItaPet evoluiu para uma Plataforma Web moderna e acessível**, trazendo vantagens cruciais:
-1. **Sem Necessidade de Download:** O cidadão não precisa baixar apps pesados; acessa pelo celular ou computador diretamente pelo navegador.
-2. **Ambiente Otimizado para a Prefeitura:** Veterinários e servidores usam computadores de mesa com teclado, leitor de código de barras USB e monitores grandes, acelerando os atendimentos em até 5x.
-3. **Consulta Pública Instantânea:** Qualquer munícipe que encontrar um animal perdido na rua pode bipar a medalha de QR Code com a câmera do celular e acessar o portal na hora.
-4. **Preservação de Dados Históricos:** Os **822 registros de castração e microchipagem** legados do arquivo `relatorio_consolidado.csv` foram 100% preservados, higienizados e integrados à plataforma.
+O sistema funciona **100% como Web App (Desktop e Celular)**, com suporte **PWA instalável** na tela inicial do Android e iOS sem necessidade de publicar nas lojas de aplicativos.
 
 ---
 
-## ✨ Funcionalidades da Plataforma Web
+## ✨ Principais Recursos
 
-### 👨‍👩‍👧 Para o Munícipe (Cidadão)
-* **Cadastro Rápido do Animal:** Envio de até 4 fotos reais, raça, porte, sexo e seleção do bairro em Itaiópolis.
-* **Carteira Digital do Pet (Passaporte ItaPet):** Documento oficial com **QR Code em tempo real**, histórico de vacinas e botão de impressão em PDF.
-* **Vincular Pet Histórico:** Ferramenta inteligente para o munícipe reivindicar seu pet castrado em mutirões anteriores e vinculá-lo à sua conta.
-* **Solicitação de Castração Municipal:** Formulário de agendamento gratuito com geração de senha e prioridade para famílias com CadÚnico/NIS.
-* **Feira de Adoção:** Galeria de animais resgatados pelo município prontos para adoção responsável com contato direto via WhatsApp.
+### 👨‍👩‍👧 Para o Munícipe (Tutor)
+- **Acesso Web e Celular (PWA):** funciona no navegador do computador ou instalado na tela inicial do celular.
+- **Cadastro & Edição do Pet:** envio de até 4 fotos comprimidas automaticamente para envio rápido, além de campo opcional para microchip e foto da carteira antiga.
+- **Carteira Digital (Passaporte ItaPet):** documento oficial com **QR Code em tempo real**, exportação em PDF e compartilhamento direto no WhatsApp.
+- **Vincular Pet Histórico:** busca nos **1.363 animais** dos mutirões anteriores para vincular à conta do tutor.
+- **Solicitação de Castração:** formulário gratuito com geração de senha (`CAST-XXXX`) e prioridade para CadÚnico/NIS.
 
-### 🩺 Para a Equipe Técnica (Veterinário / Prefeitura)
-* **Buscador Universal de Microchip:** Busca instantânea por número de Microchip (15 dígitos), Nome do Pet ou Nome do Tutor.
-* **Fila de Homologação:** Aprovação (✅) ou solicitação de retificação (❌) com motivo direto ao morador.
-* **Lançamento de Vacinas:** Aplicação de doses (Antirrábica, V8/V10, vermífugos) com data, observações e registro do CRMV.
-* **Auditoria de Dados:** Alertas visuais automáticos para microchips duplicados ou cadastros pendentes de endereço.
-* **Exportação de Relatórios:** Geração de relatórios da prefeitura em formato CSV com 1 clique.
+### 🩺 Para o Médico Veterinário (Prefeitura, ONG e Clínica Terceirizada)
+- **Login & Credenciamento (`/entrar`):** seleção explícita entre acesso de Cidadão (CPF) ou Veterinário com vínculo institucional (`Prefeitura`, `ONG Parceira` ou `Clínica Terceirizada`) + aprovação por Vet ADM na aba **Equipe & ONGs**.
+- **Mesa Veterinária Responsiva:** cards otimizados no celular (em campo) e tabela completa no computador.
+- **Moderação do Mural de Perdidos:** fila dedicada para aprovar, recusar (com motivo) ou encerrar avisos comunitários antes da exibição pública.
+- **Homologação & Implante de Microchip:** aprovação, solicitação de retificação com motivo, leitura de código de barras/QR por câmera ou leitor USB e atualização de microchip.
+- **Lançamento de Vacinas com Foto:** registro exclusivo por veterinários com lote, validade, CRMV e foto do rótulo/comprovante.
+- **Triagem CadÚnico & Exportação CSV:** ordenação prioritária, agendamento com data/hora e exportação em CSV.
 
-### 🔍 Para Toda a Comunidade (Acesso Público & LGPD)
-* **Consulta Pública de Microchip:** Verificação rápida de animais encontrados na rua com dados de tutores mascarados para total conformidade com a LGPD.
-
----
-
-## 🛠️ Stack Tecnológica Web
-
-* **Frontend:** [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [Vite](https://vite.dev/), [Tailwind CSS v4](https://tailwindcss.com/)
-* **Ícones & Interface:** [Lucide React](https://lucide.dev/)
-* **Geração de QR Code:** [QRCode](https://github.com/soldair/node-qrcode)
-* **Backend as a Service:** [Google Firebase](https://firebase.google.com/)
-  * **Authentication:** Login por E-mail, CPF e sessões simuladas
-  * **Firestore Database:** Banco de dados NoSQL com regras de segurança RBAC (`firestore.rules`)
-  * **Firebase Storage:** Armazenamento seguro de fotos e comprovantes (`storage.rules`)
-  * **Firebase Hosting:** Hospedagem escalável configurada em `firebase.json`
+### 🔍 Para a Comunidade (Mural & LGPD)
+- **Mural de Perdidos & Cruzamento de Imagens (`/perdidos`):** painel de status em tempo real com avisos aprovados por veterinários ADM e comparação visual de fotos no navegador (`dHash` + `aHash` + histograma de cores) contra avisos aprovados e animais em adoção.
+- **Consulta Pública de Microchip / QR Code (LGPD Estrita):** busca apenas por chip/código exato com mascaramento de dados do tutor, sem vitrine aberta de pets de terceiros.
+- **Feira de Adoção (`/adocao`):** galeria de animais marcados pela equipe municipal como disponíveis para adoção responsável.
 
 ---
 
-## 🚀 Como Executar Localmente
+## 🛠️ Stack Tecnológica
 
-### Pré-requisitos
-* Node.js (v18 ou superior - testado com Node v24).
+- **Frontend Web / PWA:** React 19, TypeScript, Vite 8, Tailwind CSS v4, React Router 7, `vite-plugin-pwa`, Lucide React, QRCode, `@zxing/browser`, jsPDF + html2canvas (lazy).
+- **Backend as a Service:** [Supabase](https://supabase.com/)
+  - **PostgreSQL + RLS + RPCs:** controle de acesso por perfil (`citizen` / `admin`) e proteção LGPD no servidor.
+  - **Supabase Auth:** autenticação de cidadãos via CPF + senha e veterinários via e-mail institucional.
+  - **Supabase Storage:** buckets `pet-photos`, `vaccine-proofs` e `avatars`.
 
-### Rodando o Site Web
+---
+
+## 🚀 Como Configurar e Executar
+
+### 1. Instalar dependências e rodar em Prévia Local
 ```bash
-# Instalar dependências da web (caso ainda não tenha feito)
-cd web && npm install && cd ..
-
-# Iniciar o servidor de desenvolvimento
-npm run dev:web
+npm install
+npm run dev
 ```
-O site estará disponível em **`http://localhost:5173/`**.
+> Mesmo antes de configurar o Supabase, o sistema abre em **Modo Prévia Local** com a base histórica de 1.363 animais para testes de interface.
 
-### Compilar para Produção
-```bash
-npm run build:web
-```
-Gera a pasta otimizada `web/dist/` pronta para deploy.
+### 2. Conectar ao Supabase
+1. Crie um projeto gratuito em [supabase.com](https://supabase.com/dashboard).
+2. No painel do Supabase, acesse **SQL Editor** e execute o arquivo [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql).
+3. Em **Authentication → Providers → Email**, **desative "Confirm email"** (necessário para o login imediato dos cidadãos via CPF + senha).
+4. Copie o arquivo de exemplo de ambiente:
+   ```bash
+   cp .env.example .env.local
+   ```
+   Preencha `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY`.
+5. Envie os **1.363 registros históricos** para o PostgreSQL:
+   ```bash
+   # Simular validação
+   npm run seed:supabase -- --dry-run
 
-### Scripts de Migração de Dados (ETL)
-```bash
-# 1. Higienizar e validar o CSV com 822 registros
-npm run migrate:csv
-
-# 2. Simular o envio em lotes (Dry-Run)
-node ./scripts/upload_to_firestore.js --dry-run
-
-# 3. Gravar os 822 registros no Firestore (Ao Vivo)
-node ./scripts/upload_to_firestore.js --live
-```
+   # Gravar no Supabase
+   npm run seed:supabase -- --live
+   ```
+6. Para criar o primeiro usuário **Veterinário (`admin`)**:
+   - Cadastre um usuário em **Authentication → Users** (com e-mail institucional e senha).
+   - No **SQL Editor**, promova o perfil dele para `admin`:
+     ```sql
+     update public.profiles
+     set role = 'admin',
+         vet_status = 'aprovado',
+         vet_vinculo = 'prefeitura',
+         crmv = 'CRMV-SC 0000'
+     where email = 'vet@itaiopolis.sc.gov.br';
+     ```
 
 ---
 
-*Desenvolvido com carinho para a Secretaria de Meio Ambiente e Proteção Animal de Itaiópolis - SC.*
+## 🧪 Scripts Disponíveis
+
+- `npm run dev` — inicia o servidor de desenvolvimento Vite.
+- `npm run build` — valida TypeScript (`tsc -b`) e gera build de produção + Service Worker PWA em `dist/`.
+- `npm run typecheck` — verificação de tipos TypeScript sem gerar arquivos.
+- `npm run lint` — executa o linter (`oxlint`).
+- `npm run test:qa` — executa a suíte de verificação automatizada (`scripts/test_qa_suite.js`).
+- `npm run seed:supabase` — script ETL para popular os 1.363 registros no Supabase.
+
+---
+
+*Desenvolvido para a Secretaria de Agricultura e Meio Ambiente de Itaiópolis - SC.*

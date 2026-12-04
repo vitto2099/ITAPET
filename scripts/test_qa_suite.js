@@ -1,6 +1,5 @@
 /**
  * ItaPet - Suite de Verificação & QA Automatizada
- * Responsável: Senior QA & Verification Engineer
  */
 
 import fs from 'fs';
@@ -9,6 +8,7 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, '..');
 
 let passedCount = 0;
 let failedCount = 0;
@@ -28,101 +28,86 @@ console.log('🐾 SUITE DE TESTES E VERIFICAÇÃO AUTOMATIZADA ITAPET');
 console.log('======================================================\n');
 
 // ----------------------------------------------------------------------
-// TESTE 1: Banco Histórico de Microchips (822 Registros do Mutirão)
+// TESTE 1: Banco Histórico Consolidado (1.363 Registros do Mutirão)
 // ----------------------------------------------------------------------
-console.log('\x1b[34m[TEST GROUP 1] Busca de Microchip no Banco Histórico\x1b[0m');
-const historicalPath = path.resolve(__dirname, '../web/public/data/registros_historicos.json');
-assert(fs.existsSync(historicalPath), 'Arquivo registros_historicos.json existe em web/public/data/');
+console.log('\x1b[34m[TEST GROUP 1] Integridade da Base Histórica (1.363 registros)\x1b[0m');
+const historicalPath = path.resolve(rootDir, 'public/data/registros_historicos.json');
+assert(fs.existsSync(historicalPath), 'Arquivo registros_historicos.json existe em public/data/');
 
 const historicalData = JSON.parse(fs.readFileSync(historicalPath, 'utf8'));
-assert(Array.isArray(historicalData) && historicalData.length === 822, `Total de 822 registros históricos carregados (Encontrado: ${historicalData.length})`);
+assert(
+  Array.isArray(historicalData) && historicalData.length === 1363,
+  `Total de 1.363 registros históricos carregados (Encontrado: ${historicalData.length})`
+);
 
-// 1.1 Teste Murisca
-const murisca = historicalData.find(p => p.microchip === '900263003760121');
-assert(!!murisca, 'Microchip 900263003760121 (Murisca) encontrado com sucesso');
-assert(murisca?.nomeAnimal === 'Murisca', 'Nome do animal confere: Murisca');
+const murisca = historicalData.find((p) => p.microchip === '900263003760121');
+assert(Boolean(murisca), 'Microchip 900263003760121 (Murisca) encontrado');
+assert(murisca?.nomeAnimal === 'Murisca', 'Nome confere: Murisca');
 assert(murisca?.especie === 'Felino', 'Espécie confere: Felino');
-assert(murisca?.status === 'concluido', 'Status inicial histórico está concluído');
 
-// 1.2 Teste Paçoca
-const pacoca = historicalData.find(p => p.microchip === '900263005412592');
-assert(!!pacoca, 'Microchip 900263005412592 (Paçoca) encontrado com sucesso');
-assert(pacoca?.nomeAnimal === 'Paçoca', 'Nome do animal confere: Paçoca');
+const pacoca = historicalData.find((p) => p.microchip === '900263005412592');
+assert(Boolean(pacoca), 'Microchip 900263005412592 (Paçoca) encontrado');
+assert(pacoca?.nomeAnimal === 'Paçoca', 'Nome confere: Paçoca');
 assert(pacoca?.especie === 'Canino', 'Espécie confere: Canino');
-assert(pacoca?.status === 'concluido', 'Status inicial histórico está concluído');
 
 // ----------------------------------------------------------------------
-// TESTE 2: Cadastro e Login do Cidadão Apenas com CPF e Senha
+// TESTE 2: Validação Oficial de CPF (Módulo 11) & Email Determinístico
 // ----------------------------------------------------------------------
-console.log('\n\x1b[34m[TEST GROUP 2] Autenticação Simplificada por CPF e Senha\x1b[0m');
+console.log('\n\x1b[34m[TEST GROUP 2] Validação de CPF e Identificador Supabase Auth\x1b[0m');
 
-function formatCpf(raw) {
-  const clean = raw.replace(/\D/g, '').slice(0, 11);
-  return clean.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+function isValidCPF(cpf) {
+  const clean = String(cpf || '').replace(/\D/g, '');
+  if (clean.length !== 11 || /^(\d)\1{10}$/.test(clean)) return false;
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += parseInt(clean.charAt(i), 10) * (10 - i);
+  let rev = 11 - (sum % 11);
+  if (rev === 10 || rev === 11) rev = 0;
+  if (rev !== parseInt(clean.charAt(9), 10)) return false;
+  sum = 0;
+  for (let i = 0; i < 10; i++) sum += parseInt(clean.charAt(i), 10) * (11 - i);
+  rev = 11 - (sum % 11);
+  if (rev === 10 || rev === 11) rev = 0;
+  return rev === parseInt(clean.charAt(10), 10);
 }
 
-function validateAndCreateCitizen(cpfInput, passwordInput, nomeInput) {
-  const clean = cpfInput.replace(/\D/g, '');
-  if (clean.length !== 11) throw new Error('CPF deve ter 11 dígitos');
-  if (!passwordInput || passwordInput.length < 6) throw new Error('Senha deve ter ao menos 6 dígitos');
-  
-  const formatted = formatCpf(clean);
-  const syntheticEmail = `${clean}@cidadao.itapet.gov.br`;
-  
-  return {
-    uid: `cidadao-${clean}`,
-    cpf: formatted,
-    email: syntheticEmail,
-    nome: nomeInput || `Munícipe (${formatted})`,
-    role: 'citizen'
-  };
-}
+assert(isValidCPF('52998224725') === true, 'Aceita CPF válido segundo Módulo 11');
+assert(isValidCPF('111.111.111-11') === false, 'Rejeita CPF com dígitos repetidos (111.111.111-11)');
+assert(isValidCPF('123.456.789-00') === false, 'Rejeita CPF com dígito verificador inválido');
 
-try {
-  const citizen = validateAndCreateCitizen('12345678901', 'senha123', 'Maria Aparecida');
-  assert(citizen.cpf === '123.456.789-01', 'Máscara de CPF formatada corretamente: 123.456.789-01');
-  assert(citizen.email === '12345678901@cidadao.itapet.gov.br', 'Email sintético gerado para autenticação: 12345678901@cidadao.itapet.gov.br');
-  assert(citizen.role === 'citizen', 'Perfil atribuído é estritamente cidadão (role: citizen)');
-} catch (e) {
-  assert(false, 'Criação de munícipe com CPF válido', e.message);
-}
-
-// Validação de CPF inválido
-try {
-  validateAndCreateCitizen('12345', '123456');
-  assert(false, 'CPF com menos de 11 dígitos deveria falhar');
-} catch {
-  assert(true, 'CPF incompleto (<11 dígitos) rejeitado com sucesso');
-}
-
-// Validação de senha curta
-try {
-  validateAndCreateCitizen('12345678901', '123');
-  assert(false, 'Senha com menos de 6 caracteres deveria falhar');
-} catch {
-  assert(true, 'Senha curta (<6 caracteres) rejeitada com sucesso');
-}
+const syntheticEmail = `${'52998224725'}@cidadao.itapet.gov.br`;
+assert(
+  syntheticEmail === '52998224725@cidadao.itapet.gov.br',
+  'E-mail sintético para Supabase Auth segue o padrão esperado'
+);
 
 // ----------------------------------------------------------------------
-// TESTE 3: Carteira de Identificação Animal (Passaporte Oficial & QR Code)
+// TESTE 3: Estrutura Supabase, PWA e Ícones
 // ----------------------------------------------------------------------
-console.log('\n\x1b[34m[TEST GROUP 3] Passaporte Oficial e Geração de URL do QR Code\x1b[0m');
+console.log('\n\x1b[34m[TEST GROUP 3] Infraestrutura Supabase, PWA e Assets\x1b[0m');
 
-function generateQrTargetUrl(origin, microchip) {
-  return `${origin}/?consulta=${microchip}`;
-}
+const schemaPath = path.resolve(rootDir, 'supabase/migrations/001_initial_schema.sql');
+assert(fs.existsSync(schemaPath), 'Schema SQL do Supabase existe em supabase/migrations/001_initial_schema.sql');
+const sqlContent = fs.readFileSync(schemaPath, 'utf8');
+assert(sqlContent.includes('enable row level security'), 'Políticas RLS ativadas no schema SQL');
+assert(sqlContent.includes('public_lookup_pet'), 'RPC LGPD public_lookup_pet declarada');
+assert(!sqlContent.includes('create or replace function public.public_sample_pets'), 'LGPD: listagem pública de amostra de pets removida');
+assert(sqlContent.includes('public_missing_pets'), 'RPC public_missing_pets declarada');
+assert(sqlContent.includes('toggle_pet_missing_alert'), 'RPC toggle_pet_missing_alert declarada');
+assert(sqlContent.includes('missing_pet_notices'), 'Tabela missing_pet_notices do Mural moderado declarada');
+assert(sqlContent.includes('admin_decide_vet_request'), 'RPC admin_decide_vet_request (Prefeitura/ONG/Terceirizado) declarada');
+assert(sqlContent.includes('public_image_search_pool'), 'RPC public_image_search_pool de cruzamento visual declarada');
+assert(sqlContent.includes('where p.disponivel_adocao = true'), 'LGPD: pool visual público restrito a animais de Adoção');
+assert(sqlContent.includes('vaccine-proofs'), 'Bucket vaccine-proofs configurado para comprovantes de vacinas');
 
-const mockOrigin = 'https://itapet.itaiopolis.sc.gov.br';
-const qrUrlMurisca = generateQrTargetUrl(mockOrigin, murisca.microchip);
-assert(qrUrlMurisca === 'https://itapet.itaiopolis.sc.gov.br/?consulta=900263003760121', 'URL do QR Code gerada aponta corretamente para ?consulta=900263003760121');
-
-const qrUrlPacoca = generateQrTargetUrl(mockOrigin, pacoca.microchip);
-assert(qrUrlPacoca === 'https://itapet.itaiopolis.sc.gov.br/?consulta=900263005412592', 'URL do QR Code gerada aponta corretamente para ?consulta=900263005412592');
+assert(fs.existsSync(path.resolve(rootDir, 'scripts/seed_supabase.mjs')), 'Script de seed Supabase existe');
+assert(fs.existsSync(path.resolve(rootDir, 'public/pwa-192x192.png')), 'Ícone PWA 192x192 presente');
+assert(fs.existsSync(path.resolve(rootDir, 'public/pwa-512x512.png')), 'Ícone PWA 512x512 presente');
+assert(fs.existsSync(path.resolve(rootDir, 'public/apple-touch-icon.png')), 'Ícone Apple Touch presente');
 
 // ----------------------------------------------------------------------
-// TESTE 4: Persistência e Triagem de Solicitações de Castração (CadÚnico/NIS)
+// TESTE 4: Triagem de Castrações (Prioridade CadÚnico/NIS)
 // ----------------------------------------------------------------------
-console.log('\n\x1b[34m[TEST GROUP 4] Persistência e Triagem de Castrações com CadÚnico\x1b[0m');
+console.log('\n\x1b[34m[TEST GROUP 4] Triagem de Castrações com CadÚnico\x1b[0m');
 
 function sortCastrationRequests(requests) {
   return [...requests].sort((a, b) => {
@@ -133,85 +118,20 @@ function sortCastrationRequests(requests) {
 }
 
 const sampleRequests = [
-  {
-    id: 'CAST-1001',
-    nomeAnimal: 'Rex',
-    nis: '',
-    prioridadeCadUnico: false,
-    criadoEm: '2026-10-20T10:00:00.000Z',
-    status: 'pendente'
-  },
-  {
-    id: 'CAST-1002',
-    nomeAnimal: 'Mel',
-    nis: '160.1234.567-8',
-    prioridadeCadUnico: true,
-    criadoEm: '2026-10-20T11:00:00.000Z',
-    status: 'pendente'
-  },
-  {
-    id: 'CAST-1003',
-    nomeAnimal: 'Pipoca',
-    nis: '128.9876.543-2',
-    prioridadeCadUnico: true,
-    criadoEm: '2026-10-20T09:00:00.000Z',
-    status: 'pendente'
-  }
+  { id: 'CAST-1001', prioridadeCadUnico: false, criadoEm: '2026-10-20T10:00:00.000Z' },
+  { id: 'CAST-1002', prioridadeCadUnico: true, criadoEm: '2026-10-20T11:00:00.000Z' },
+  { id: 'CAST-1003', prioridadeCadUnico: true, criadoEm: '2026-10-20T09:00:00.000Z' }
 ];
 
 const triaged = sortCastrationRequests(sampleRequests);
-assert(triaged[0].prioridadeCadUnico === true, 'Primeiro da fila possui prioridade CadÚnico/NIS');
-assert(triaged[1].prioridadeCadUnico === true, 'Segundo da fila possui prioridade CadÚnico/NIS');
-assert(triaged[2].prioridadeCadUnico === false, 'Solicitação sem CadÚnico fica após os prioritários na triagem');
-assert(triaged[0].id === 'CAST-1002', 'Entre prioritários CadÚnico, desempate respeita ordem cronológica recente');
+assert(triaged[0].id === 'CAST-1002', 'Prioritário CadÚnico mais recente fica no topo da fila');
+assert(triaged[1].id === 'CAST-1003', 'Segundo prioritário CadÚnico mantém prioridade sobre fila geral');
+assert(triaged[2].id === 'CAST-1001', 'Solicitação sem CadÚnico fica após os prioritários');
 
-// ----------------------------------------------------------------------
-// TESTE 5: Lançamento e Salvamento de Vacinas pelo Veterinário
-// ----------------------------------------------------------------------
-console.log('\n\x1b[34m[TEST GROUP 5] Lançamento e Persistência de Vacinas\x1b[0m');
-
-function simulateAddVaccine(pet, vaccine) {
-  const currentVaccines = pet.vacinas ? [...pet.vacinas] : [];
-  currentVaccines.push(vaccine);
-  return {
-    ...pet,
-    status: 'concluido',
-    vacinas: currentVaccines
-  };
-}
-
-const petBeforeVac = {
-  id: 'hist_0007',
-  nomeAnimal: 'Paçoca',
-  microchip: '900263005412592',
-  vacinas: [
-    { nome: 'Castração e Microchipagem Municipal', data: '09/03/2026' }
-  ]
-};
-
-const newVaccine = {
-  nome: 'Antirrábica Municipal 2026',
-  data: '20/10/2026',
-  observacao: 'Lote AR-4589 conferido pelo veterinário',
-  veterinarioNome: 'Dr(a). Veterinário(a) Municipal'
-};
-
-const petAfterVac = simulateAddVaccine(petBeforeVac, newVaccine);
-assert(petAfterVac.vacinas.length === 2, 'Vacina adicionada com sucesso ao histórico do pet (Total: 2)');
-assert(petAfterVac.vacinas[1].nome === 'Antirrábica Municipal 2026', 'Nome da vacina confere no registro');
-assert(petAfterVac.status === 'concluido', 'Status do animal preservado como concluído');
-
-// ----------------------------------------------------------------------
-// RESUMO FINAL
-// ----------------------------------------------------------------------
 console.log('\n======================================================');
 console.log(`TOTAL DE TESTES: ${passedCount + failedCount}`);
 console.log(`\x1b[32mPASSARAM: ${passedCount}\x1b[0m`);
 console.log(`\x1b[31mFALHARAM: ${failedCount}\x1b[0m`);
 console.log('======================================================\n');
 
-if (failedCount > 0) {
-  process.exit(1);
-} else {
-  process.exit(0);
-}
+process.exit(failedCount > 0 ? 1 : 0);

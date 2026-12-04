@@ -1,3 +1,13 @@
 export const BAIRROS_ITAIOPOLIS = [
-  "Bom Jesus", "Centro", "Lucena", "Nova Brasília", "Paraguaçu", "Vila Dresseno", "Vila Nova", "Interior", "Sistema Antigo"
+  "Centro",
+  "Bom Jesus",
+  "Lucena",
+  "Nova Brasília",
+  "Paraguaçu",
+  "Vila Dresseno",
+  "Vila Nova",
+  "Moema",
+  "Poço Claro",
+  "Itaió",
+  "Interior / Zona Rural"
 ];
