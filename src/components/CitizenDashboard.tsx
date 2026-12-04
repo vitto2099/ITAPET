@@ -30,9 +30,11 @@ import {
   Syringe,
   MapPin,
   Calendar,
-  Megaphone
+  Megaphone,
+  Camera
 } from 'lucide-react';
 import { PetCategoryBadge } from './PetCategoryBadge';
+import { BarcodeScannerModal } from './BarcodeScannerModal';
 
 interface CitizenDashboardProps {
   onCadastrarNovo: () => void;
@@ -57,6 +59,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
   const [claimSearch, setClaimSearch] = useState('');
   const [claimResults, setClaimResults] = useState<PetRegistration[]>([]);
   const [claiming, setClaiming] = useState(false);
+  const [isClaimScannerOpen, setIsClaimScannerOpen] = useState(false);
 
   // Modal de Edição de Perfil
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -105,25 +108,30 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
     }
   }, [userData]);
 
-  const handleSearchClaim = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (claimSearch.trim().length < 4) {
-      showToast('Informe o número completo do microchip (ou código histórico) do seu animal.', 'info');
+  const executeClaimSearch = async (termInput: string) => {
+    const trimmed = termInput.trim();
+    if (trimmed.length < 4) {
+      showToast('Informe o número do microchip ou código do comprovante do mutirão.', 'info');
       return;
     }
 
     setClaiming(true);
     try {
-      const matches = await searchClaimableHistoricalPets(claimSearch);
+      const matches = await searchClaimableHistoricalPets(trimmed);
       setClaimResults(matches);
       if (matches.length === 0) {
-        showToast('Nenhum registro disponível encontrado com esse código exato.', 'info');
+        showToast('Nenhum pet encontrado com esse código exato. Confira os números no papel do mutirão.', 'info');
       }
     } catch (err: any) {
       showToast(err?.message || 'Erro ao buscar no histórico.', 'error');
     } finally {
       setClaiming(false);
     }
+  };
+
+  const handleSearchClaim = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await executeClaimSearch(claimSearch);
   };
 
   const handleClaimPet = async (petId: string) => {
@@ -500,7 +508,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
                         ) : (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-900 bg-amber-50/95 border border-amber-300 px-2.5 py-1 rounded-full shadow-xs">
                             <Clock className="w-3.5 h-3.5 text-amber-600" />
-                            <span>Em Validação</span>
+                            <span>Aguardando Vet</span>
                           </span>
                         )}
                       </div>
@@ -541,8 +549,8 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
 
                       {pet.status === 'rejeitado' && (
                         <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 space-y-1">
-                          <p className="font-bold">Retificação solicitada:</p>
-                          <p>{pet.motivoRejeicao || 'Edite e reenvie os dados do animal.'}</p>
+                          <p className="font-bold">Precisa corrigir um detalhe:</p>
+                          <p>{pet.motivoRejeicao || 'Toque em Corrigir para atualizar os dados do pet.'}</p>
                         </div>
                       )}
 
@@ -584,7 +592,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
                       className="w-full min-h-[44px] py-2.5 px-4 rounded-xl font-semibold text-sm text-white bg-[#0D6838] hover:bg-[#084725] shadow-xs transition-colors flex items-center justify-center gap-2"
                     >
                       <QrCode className="w-4 h-4" />
-                      <span>Ver Carteira Digital</span>
+                      <span>Abrir Carteirinha &amp; QR</span>
                     </button>
 
                     {pet.desaparecido ? (
@@ -595,7 +603,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
                         className="w-full min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 flex items-center justify-center gap-1.5 disabled:opacity-50"
                       >
                         <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                        <span>{isTogglingThis ? 'Atualizando...' : 'Marcar como Encontrado'}</span>
+                        <span>{isTogglingThis ? 'Atualizando...' : 'Já Encontrei meu Pet!'}</span>
                       </button>
                     ) : (
                       <button
@@ -605,7 +613,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
                         className="w-full min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center justify-center gap-1.5 disabled:opacity-50"
                       >
                         <Megaphone className="w-4 h-4 text-amber-700" />
-                        <span>Sinalizar Desaparecido</span>
+                        <span>Perdi meu Pet (Avisar Mural)</span>
                       </button>
                     )}
 
@@ -694,25 +702,38 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
               </button>
             </div>
 
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Seu animal já foi castrado ou microchipado pela Prefeitura? Por segurança e LGPD, informe o <strong>número exato do microchip (15 dígitos)</strong> ou o <strong>código histórico</strong> constante no comprovante de atendimento:
-            </p>
+            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 leading-relaxed space-y-1">
+              <p className="font-bold">Já castrou ou microchipou seu pet no mutirão da Prefeitura?</p>
+              <p>
+                Leia o código pela câmera ou digite o <strong>microchip (15 dígitos)</strong> ou o <strong>código histórico</strong> que está no papel de atendimento para puxar a carteirinha na hora.
+              </p>
+            </div>
 
-            <form onSubmit={handleSearchClaim} className="flex flex-col sm:flex-row gap-2.5">
-              <input
-                type="text"
-                inputMode="numeric"
-                placeholder="Ex: 900263003760121"
-                value={claimSearch}
-                onChange={(e) => setClaimSearch(e.target.value)}
-                className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-base focus:bg-white focus:border-[#0D6838] outline-none font-mono"
-              />
+            <form onSubmit={handleSearchClaim} className="space-y-2.5">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="Ex: 900263003760121"
+                  value={claimSearch}
+                  onChange={(e) => setClaimSearch(e.target.value)}
+                  className="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-base focus:bg-white focus:border-[#0D6838] outline-none font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => setIsClaimScannerOpen(true)}
+                  className="min-h-[46px] px-3.5 rounded-xl font-bold text-xs text-[#0D6838] bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 flex items-center gap-1.5 shrink-0"
+                >
+                  <Camera className="w-4 h-4" />
+                  <span className="hidden sm:inline">Ler QR</span>
+                </button>
+              </div>
               <button
                 type="submit"
                 disabled={claiming || claimSearch.trim().length < 4}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-[#0D6838] hover:bg-[#084725] disabled:opacity-50"
+                className="w-full min-h-[46px] px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-[#0D6838] hover:bg-[#084725] disabled:opacity-50"
               >
-                {claiming ? 'Buscando...' : 'Buscar'}
+                {claiming ? 'Procurando pet...' : 'Puxar Carteirinha do Mutirão'}
               </button>
             </form>
 
@@ -778,7 +799,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
             </div>
             <form onSubmit={handleConfirmMissing} className="p-5 space-y-4">
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                O alerta aparecerá publicamente na página inicial do ItaPet para ajudar moradores de Itaiópolis a localizar seu animal.
+                O aviso será enviado ao <strong>Mural de Perdidos</strong> e ficará visível para toda Itaiópolis assim que um veterinário aprovar.
               </p>
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
@@ -932,6 +953,15 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
           </div>
         </div>
       )}
+      <BarcodeScannerModal
+        isOpen={isClaimScannerOpen}
+        onClose={() => setIsClaimScannerOpen(false)}
+        title="Ler Microchip / QR do Mutirão"
+        onScanSuccess={(code) => {
+          setClaimSearch(code);
+          void executeClaimSearch(code);
+        }}
+      />
     </div>
   );
 };

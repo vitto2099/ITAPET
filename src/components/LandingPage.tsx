@@ -81,29 +81,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const stepsData = [
     {
       step: 1,
-      title: '1. Acesse no Navegador',
-      desc: 'Funciona direto no celular ou computador, com instalação PWA leve.',
+      title: '1. Sem Instalar Nada',
+      desc: 'Funciona direto no navegador do celular ou computador.',
       icon: <Smartphone className="w-4 h-4 text-[#0B4F8A]" />,
       action: () => window.scrollTo({ top: 0, behavior: 'smooth' })
     },
     {
       step: 2,
-      title: '2. Entre com seu CPF',
-      desc: 'Acesso individual protegido pela LGPD. Só você vê os seus pets.',
+      title: '2. Entre com CPF e Senha',
+      desc: 'Crie sua senha em 10 segundos. Só você enxerga seus pets.',
       icon: <ShieldCheck className="w-4 h-4 text-[#0D6838]" />,
       action: onLoginCidadao
     },
     {
       step: 3,
-      title: '3. Cadastre ou Vincule',
-      desc: 'Registre novos animais ou vincule do mutirão pelo nº do microchip.',
+      title: '3. Foto + Nome do Pet',
+      desc: 'Cadastre em 30 segundos ou puxe seu pet do mutirão pelo chip.',
       icon: <PawPrint className="w-4 h-4 text-amber-700" />,
       action: onCadastrarPet
     },
     {
       step: 4,
-      title: '4. Emita a Carteirinha',
-      desc: 'Gere PDF oficial e QR Code para coleira e controle de vacinas.',
+      title: '4. Carteirinha Pronta',
+      desc: 'Já sai com QR Code para coleira, vacinas e pedido de castração.',
       icon: <QrCode className="w-4 h-4 text-teal-700" />,
       action: onConsultarMicrochip
     }
@@ -111,29 +111,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
   const quickServices = [
     {
-      title: 'Área do Cidadão',
-      desc: 'Carteirinhas e vacinas via CPF',
+      title: 'Ver Meus Pets',
+      desc: 'Carteirinhas, QR e vacinas',
       icon: <PawPrint className="w-5 h-5 text-[#0D6838]" />,
       iconBg: 'bg-emerald-50 border-emerald-200',
       onClick: onLoginCidadao
     },
     {
-      title: 'Solicitar Castração',
-      desc: 'Programa gratuito + CadÚnico',
+      title: 'Pedir Castração Grátis',
+      desc: 'Cadastro rápido + CadÚnico',
       icon: <Syringe className="w-5 h-5 text-[#0B4F8A]" />,
       iconBg: 'bg-sky-50 border-sky-200',
       onClick: () => (onOpenCastration ? onOpenCastration() : onLoginCidadao())
     },
     {
-      title: 'Feira de Adoção',
-      desc: 'Cães e gatos para adoção',
+      title: 'Adotar um Pet',
+      desc: 'Cães e gatos esperando um lar',
       icon: <Heart className="w-5 h-5 text-rose-600" />,
       iconBg: 'bg-rose-50 border-rose-200',
       onClick: onGoToAdoption
     },
     {
-      title: 'Acesso Veterinário',
-      desc: 'Prefeitura, ONG e Terceirizado',
+      title: 'Sou Veterinário',
+      desc: 'Prefeitura, ONG e clínicas',
       icon: <Stethoscope className="w-5 h-5 text-slate-700" />,
       iconBg: 'bg-slate-100 border-slate-200',
       onClick: onLoginVeterinario
@@ -190,7 +190,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 Identidade Digital e Proteção para o seu Pet
               </h1>
               <p className="text-sm sm:text-base text-slate-100/90 leading-relaxed max-w-2xl">
-                Cadastre seu cão ou gato gratuitamente, emita a carteirinha com QR Code, acompanhe vacinas e utilize o mural comunitário com moderação veterinária.
+                Faça a carteirinha do seu cão ou gato em 1 minuto, acompanhe vacinas, peça castração gratuita e avise no mural caso algum pet se perca.
               </p>
             </div>
 
@@ -212,7 +212,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="min-h-[46px] px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-white/15 hover:bg-white/25 border border-white/25 transition-colors flex items-center justify-center gap-2"
               >
                 <ShieldCheck className="w-4 h-4 text-emerald-300" />
-                <span>Entrar com CPF</span>
+                <span>Ver Meus Pets (CPF)</span>
               </button>
             </div>
 
@@ -221,7 +221,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[#0B4F8A] uppercase tracking-wide flex items-center gap-1.5">
                   <Search className="w-4 h-4" />
-                  <span>Consulta Rápida de Coleira / Microchip</span>
+                  <span>Achou um pet com coleira ou chip?</span>
                 </span>
                 <span className="text-xs text-slate-500 font-semibold hidden sm:inline">
                   Privacidade LGPD
@@ -232,7 +232,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <input
                   type="text"
                   inputMode="numeric"
-                  placeholder="Microchip (15 dígitos)"
+                  placeholder="Digite o microchip (15 dígitos)"
                   value={directSearchChip}
                   onChange={(e) => setDirectSearchChip(e.target.value)}
                   className="flex-1 min-h-[44px] px-3.5 py-2 text-base font-mono font-semibold text-slate-900 placeholder:text-slate-400 bg-slate-50 rounded-xl border border-slate-300 focus:bg-white focus:border-[#0B4F8A] outline-none"
@@ -259,7 +259,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <p className="text-xs text-slate-500 leading-relaxed flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
                 <span>
-                  Apenas o número exato do chip ou QR Code exibe a ficha pública mascarada. Tutores acessam seus pets em <strong>Meus Pets</strong>.
+                  Só mostra os dados do pet quando o chip ou QR Code exato é lido. Para ver os seus animais, entre em <strong>Meus Pets</strong>.
                 </span>
               </p>
             </div>

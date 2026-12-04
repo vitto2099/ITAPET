@@ -12,6 +12,17 @@ interface VaccineEntryModalProps {
   onSaved: () => void | Promise<void>;
 }
 
+const VACCINE_BATCH_KEY = 'itapet_last_vaccine_batch';
+
+const readSavedBatch = () => {
+  try {
+    const raw = sessionStorage.getItem(VACCINE_BATCH_KEY);
+    return raw ? (JSON.parse(raw) as { nome?: string; lote?: string; validade?: string }) : {};
+  } catch {
+    return {};
+  }
+};
+
 export const VaccineEntryModal: React.FC<VaccineEntryModalProps> = ({
   pet,
   onClose,
@@ -19,10 +30,11 @@ export const VaccineEntryModal: React.FC<VaccineEntryModalProps> = ({
 }) => {
   const { user, userData } = useAuth();
   const { showToast } = useToast();
+  const savedBatch = readSavedBatch();
 
-  const [nome, setNome] = useState('Antirrábica Municipal');
-  const [lote, setLote] = useState('');
-  const [validade, setValidade] = useState('');
+  const [nome, setNome] = useState(savedBatch.nome || 'Antirrábica Municipal');
+  const [lote, setLote] = useState(savedBatch.lote || '');
+  const [validade, setValidade] = useState(savedBatch.validade || '');
   const [observacao, setObservacao] = useState('');
   const [fotoUrl, setFotoUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -62,6 +74,14 @@ export const VaccineEntryModal: React.FC<VaccineEntryModalProps> = ({
 
     try {
       await addVaccineToPet(pet.id, newVac, userData);
+      try {
+        sessionStorage.setItem(
+          VACCINE_BATCH_KEY,
+          JSON.stringify({ nome, lote: lote.trim(), validade: validade.trim() })
+        );
+      } catch {
+        // ignora falha de storage
+      }
       showToast(`Vacina registrada para ${pet.nomeAnimal}.`, 'success');
       await onSaved();
       onClose();
@@ -98,19 +118,30 @@ export const VaccineEntryModal: React.FC<VaccineEntryModalProps> = ({
         <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto">
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-              Vacina / Procedimento *
+              Escolha a Vacina em 1 toque *
             </label>
-            <select
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
-              className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-base font-semibold focus:bg-white focus:border-[#0D6838] outline-none"
-            >
-              <option value="Antirrábica Municipal">Antirrábica Municipal</option>
-              <option value="Polivalente Canina (V8/V10)">Polivalente Canina (V8/V10)</option>
-              <option value="Tríplice/Quádrupla Felina">Tríplice/Quádrupla Felina</option>
-              <option value="Vermifugação Municipal">Vermifugação Municipal</option>
-              <option value="Castração Oficial">Castração Oficial</option>
-            </select>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { val: 'Antirrábica Municipal', label: 'Antirrábica' },
+                { val: 'Polivalente Canina (V8/V10)', label: 'V8 / V10 (Cães)' },
+                { val: 'Tríplice/Quádrupla Felina', label: 'Felina (V3/V4)' },
+                { val: 'Vermifugação Municipal', label: 'Vermífugo' },
+                { val: 'Castração Oficial', label: 'Castração Oficial' }
+              ].map((opt) => (
+                <button
+                  type="button"
+                  key={opt.val}
+                  onClick={() => setNome(opt.val)}
+                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border text-left transition-colors ${
+                    nome === opt.val
+                      ? 'bg-emerald-50 text-[#0D6838] border-[#0D6838] ring-1 ring-[#0D6838]'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -154,7 +185,7 @@ export const VaccineEntryModal: React.FC<VaccineEntryModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setFotoUrl(null)}
-                  className="min-h-[40px] px-2.5 text-xs font-bold text-rose-600 hover:underline"
+                  className="min-h-[44px] px-2.5 text-xs font-bold text-rose-600 hover:underline"
                 >
                   Remover
                 </button>

@@ -454,60 +454,6 @@ function AppContent() {
         {role === 'admin' ? (
           <button
             type="button"
-            onClick={() => navigate('/base-geral')}
-            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl transition-colors ${
-              location.pathname === '/base-geral'
-                ? 'text-[#0B4F8A] bg-sky-50 border border-sky-200 font-bold'
-                : 'text-slate-600 font-semibold'
-            }`}
-          >
-            <Search className="w-5 h-5 text-[#0B4F8A]" />
-            <span className="text-xs">Base Geral</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => navigate('/perdidos')}
-            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl transition-colors ${
-              location.pathname === '/perdidos'
-                ? 'text-rose-800 bg-rose-50 border border-rose-200 font-bold'
-                : 'text-slate-600 font-semibold'
-            }`}
-          >
-            <Megaphone className="w-5 h-5 text-rose-600" />
-            <span className="text-xs">Perdidos</span>
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setIsCastrationModalOpen(true)}
-          className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-600 font-semibold hover:bg-slate-50"
-        >
-          <Syringe className="w-5 h-5 text-rose-600" />
-          <span className="text-xs">Castração</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            user
-              ? navigate('/meus-pets')
-              : setAuthModal({ isOpen: true, mode: 'login', redirectPath: '/meus-pets' })
-          }
-          className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl transition-colors ${
-            location.pathname === '/meus-pets'
-              ? 'text-[#0D6838] bg-emerald-50 border border-emerald-200 font-bold'
-              : 'text-slate-600 font-semibold'
-          }`}
-        >
-          <PawPrint className="w-5 h-5 text-[#0D6838]" />
-          <span className="text-xs">Meus Pets</span>
-        </button>
-
-        {role === 'admin' ? (
-          <button
-            type="button"
             onClick={() => navigate('/painel-vet')}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl transition-colors ${
               location.pathname === '/painel-vet'
@@ -521,17 +467,71 @@ function AppContent() {
         ) : (
           <button
             type="button"
-            onClick={() => navigate('/adocao')}
+            onClick={() => setIsCastrationModalOpen(true)}
+            className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-600 font-semibold hover:bg-slate-50"
+          >
+            <Syringe className="w-5 h-5 text-rose-600" />
+            <span className="text-xs">Castração</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => navigate('/perdidos')}
+          className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl transition-colors ${
+            location.pathname === '/perdidos'
+              ? 'text-rose-800 bg-rose-50 border border-rose-200 font-bold'
+              : 'text-slate-600 font-semibold'
+          }`}
+        >
+          <Megaphone className="w-5 h-5 text-rose-600" />
+          <span className="text-xs">Perdidos</span>
+        </button>
+
+        {role === 'admin' ? (
+          <button
+            type="button"
+            onClick={() => navigate('/base-geral')}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl transition-colors ${
-              location.pathname === '/adocao'
-                ? 'text-rose-800 bg-rose-50 border border-rose-200 font-bold'
+              location.pathname === '/base-geral'
+                ? 'text-[#0B4F8A] bg-sky-50 border border-sky-200 font-bold'
                 : 'text-slate-600 font-semibold'
             }`}
           >
-            <Heart className="w-5 h-5 text-rose-600" />
-            <span className="text-xs">Adoção</span>
+            <Search className="w-5 h-5 text-[#0B4F8A]" />
+            <span className="text-xs">Base Geral</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() =>
+              user
+                ? navigate('/meus-pets')
+                : setAuthModal({ isOpen: true, mode: 'login', redirectPath: '/meus-pets' })
+            }
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl transition-colors ${
+              location.pathname === '/meus-pets'
+                ? 'text-[#0D6838] bg-emerald-50 border border-emerald-200 font-bold'
+                : 'text-slate-600 font-semibold'
+            }`}
+          >
+            <PawPrint className="w-5 h-5 text-[#0D6838]" />
+            <span className="text-xs">Meus Pets</span>
           </button>
         )}
+
+        <button
+          type="button"
+          onClick={() => navigate('/adocao')}
+          className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl transition-colors ${
+            location.pathname === '/adocao'
+              ? 'text-rose-800 bg-rose-50 border border-rose-200 font-bold'
+              : 'text-slate-600 font-semibold'
+          }`}
+        >
+          <Heart className="w-5 h-5 text-rose-600" />
+          <span className="text-xs">Adoção</span>
+        </button>
       </nav>
 
       {/* Rodapé Oficial */}

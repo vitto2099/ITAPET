@@ -444,25 +444,61 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onOpenPetCard })
         <VetTeamApprovalPanel onPendingCountChange={setPendingVetCount} />
       ) : activeTab === 'animais' ? (
         <>
-          {/* Cards de Métricas */}
+          {/* Cards de Métricas + Clique para Filtrar Fila */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedStatus('Todos');
+                setSelectedOrigem('Todos');
+                setCurrentPage(1);
+              }}
+              className={`p-4 sm:p-5 rounded-2xl bg-white border shadow-sm text-left transition-all ${
+                selectedStatus === 'Todos' && selectedOrigem === 'Todos'
+                  ? 'border-[#0B4F8A] ring-1 ring-[#0B4F8A]'
+                  : 'border-slate-200 hover:border-slate-300'
+              }`}
+            >
               <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Total de Animais</p>
               <p className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">{formatInt(metrics.total)}</p>
-              <p className="text-xs text-slate-500 mt-0.5">Mutirão e cadastros online</p>
-            </div>
+              <p className="text-xs text-slate-500 mt-0.5">Toque para ver todos</p>
+            </button>
 
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-emerald-200 shadow-sm">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedOrigem('online');
+                setSelectedStatus('Todos');
+                setCurrentPage(1);
+              }}
+              className={`p-4 sm:p-5 rounded-2xl bg-white border shadow-sm text-left transition-all ${
+                selectedOrigem === 'online'
+                  ? 'border-[#0D6838] ring-1 ring-[#0D6838]'
+                  : 'border-emerald-200 hover:border-emerald-300'
+              }`}
+            >
               <p className="text-xs font-bold text-emerald-700 uppercase tracking-wide">Microchipados</p>
               <p className="text-2xl sm:text-3xl font-bold text-[#0D6838] mt-1">{formatInt(metrics.microchipados)}</p>
-              <p className="text-xs text-emerald-700 mt-0.5">Com chip vinculado</p>
-            </div>
+              <p className="text-xs text-emerald-700 mt-0.5">Filtrar cadastros online</p>
+            </button>
 
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-amber-200 shadow-sm">
-              <p className="text-xs font-bold text-amber-700 uppercase tracking-wide">Aguardando Análise</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedStatus('pendente');
+                setSelectedOrigem('Todos');
+                setCurrentPage(1);
+              }}
+              className={`p-4 sm:p-5 rounded-2xl bg-white border shadow-sm text-left transition-all ${
+                selectedStatus === 'pendente'
+                  ? 'border-amber-500 ring-1 ring-amber-500 bg-amber-50/40'
+                  : 'border-amber-200 hover:border-amber-300'
+              }`}
+            >
+              <p className="text-xs font-bold text-amber-700 uppercase tracking-wide">Aguardando Revisão</p>
               <p className="text-2xl sm:text-3xl font-bold text-amber-800 mt-1">{formatInt(metrics.pendentes)}</p>
-              <p className="text-xs text-amber-700 mt-0.5">Fila de homologação</p>
-            </div>
+              <p className="text-xs text-amber-700 mt-0.5">Toque para abrir a fila</p>
+            </button>
 
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-rose-200 shadow-sm">
               <p className="text-xs font-bold text-rose-700 uppercase tracking-wide">Alertas Auditoria</p>
@@ -662,10 +698,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onOpenPetCard })
                       <button
                         type="button"
                         onClick={() => setEditPetModal(pet)}
-                        className="min-h-[44px] rounded-xl bg-sky-50 text-[#0B4F8A] border border-sky-200 font-semibold text-xs flex items-center justify-center gap-1.5"
+                        className="min-h-[44px] rounded-xl bg-sky-50 text-[#0B4F8A] border border-sky-200 font-bold text-xs flex items-center justify-center gap-1.5"
                       >
                         <Pencil className="w-4 h-4" />
-                        <span>Editar / Chip</span>
+                        <span>Atender / Chip</span>
                       </button>
                       <button
                         type="button"
@@ -800,10 +836,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onOpenPetCard })
                               <button
                                 type="button"
                                 onClick={() => setEditPetModal(pet)}
-                                title="Editar Ficha / Implantar Microchip"
-                                className="min-h-[44px] min-w-[44px] p-2 rounded-xl bg-sky-50 text-[#0B4F8A] border border-sky-200 hover:bg-sky-100 flex items-center justify-center"
+                                title="Atender Ficha, Implantar Chip e Vacina"
+                                className="min-h-[44px] px-3 py-2 rounded-xl bg-sky-50 text-[#0B4F8A] border border-sky-200 hover:bg-sky-100 font-bold flex items-center gap-1.5 text-xs"
                               >
                                 <Pencil className="w-4 h-4" />
+                                <span>Atender</span>
                               </button>
                               <button
                                 type="button"

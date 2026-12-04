@@ -16,7 +16,9 @@ import {
   Building2,
   User,
   CheckCircle2,
-  X
+  X,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 
 interface AuthFormPanelProps {
@@ -50,6 +52,7 @@ export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
   const [showForgotHelp, setShowForgotHelp] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const [cpfInput, setCpfInput] = useState('');
   const [vetEmail, setVetEmail] = useState('');
@@ -281,7 +284,7 @@ export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
               mode === 'login' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Entrar
+            {profileType === 'vet' ? 'Já sou credenciado' : 'Já tenho conta'}
           </button>
           <button
             type="button"
@@ -295,7 +298,7 @@ export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
               mode === 'register' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            {profileType === 'vet' ? 'Solicitar Cadastro Vet' : 'Novo Cadastro (CPF)'}
+            {profileType === 'vet' ? 'Pedir Acesso Vet' : 'Primeira vez (Criar)'}
           </button>
         </div>
       </div>
@@ -303,9 +306,23 @@ export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
       {/* Formulário */}
       <div className="p-5 sm:p-6 overflow-y-auto space-y-4">
         {errorMsg && (
-          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-start gap-2">
-            <AlertCircle className="w-5 h-5 shrink-0 text-rose-600 mt-0.5" />
-            <span>{errorMsg}</span>
+          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm font-semibold space-y-2">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-5 h-5 shrink-0 text-rose-600 mt-0.5" />
+              <span>{errorMsg}</span>
+            </div>
+            {profileType === 'citizen' && mode === 'login' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('register');
+                  setErrorMsg('');
+                }}
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white border border-rose-300 text-[#0D6838] font-bold text-xs hover:bg-emerald-50 transition-colors"
+              >
+                É sua primeira vez aqui? Criar senha com este CPF agora
+              </button>
+            )}
           </div>
         )}
 
@@ -403,10 +420,11 @@ export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
             <>
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                  Nome Completo
+                  Seu Nome Completo *
                 </label>
                 <input
                   type="text"
+                  required
                   placeholder="Ex: Maria Aparecida"
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
@@ -515,7 +533,7 @@ export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
-                Senha * (mín. 6 caracteres)
+                {mode === 'register' ? 'Crie uma Senha * (mín. 6 dígitos)' : 'Senha *'}
               </label>
               {mode === 'login' && (
                 <button
@@ -528,14 +546,24 @@ export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
                 </button>
               )}
             </div>
-            <input
-              type="password"
-              required
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-slate-50 border border-slate-300 text-base font-semibold text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#0D6838] outline-none"
-            />
+            <div className="relative flex items-center">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                placeholder="Mínimo 6 letras ou números"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full pl-3.5 pr-12 py-2.5 min-h-[44px] rounded-xl bg-slate-50 border border-slate-300 text-base font-semibold text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#0D6838] outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                className="absolute right-1 min-h-[44px] min-w-[44px] rounded-lg text-slate-500 hover:text-slate-800 flex items-center justify-center"
+              >
+                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
 
           {showForgotHelp && mode === 'login' && (
@@ -573,8 +601,8 @@ export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-bold text-slate-700">
                 {isSupabaseConfigured()
-                  ? 'Modo Demonstração (Local):'
-                  : 'Modo Prévia Local (antes de conectar o Supabase):'}
+                  ? 'Modo Demonstração (1 clique):'
+                  : 'Testar sem senha (Prévia Local):'}
               </p>
               {profileType === 'vet' && (
                 <span className="text-xs font-semibold text-[#0B4F8A]">

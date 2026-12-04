@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { BAIRROS_ITAIOPOLIS } from '../constants/bairros';
 import { uploadPetPhoto } from '../services/storageService';
+import { fetchUserPets } from '../services/petService';
 import {
   createMuralNotice,
   fetchApprovedMuralNotices,
@@ -39,7 +40,9 @@ import {
   ShieldCheck,
   Sparkles,
   Image as ImageIcon,
-  PlusCircle
+  PlusCircle,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 
 interface MissingMuralPageProps {
@@ -59,12 +62,14 @@ export const MissingMuralPage: React.FC<MissingMuralPageProps> = ({
   // Estado do Mural
   const [approvedNotices, setApprovedNotices] = useState<MissingPetNotice[]>([]);
   const [myNotices, setMyNotices] = useState<MissingPetNotice[]>([]);
+  const [myOwnPets, setMyOwnPets] = useState<PetRegistration[]>([]);
   const [loadingMural, setLoadingMural] = useState(true);
   const [filterTipo, setFilterTipo] = useState<'todos' | 'perdido' | 'encontrado'>('todos');
   const [filterBairro, setFilterBairro] = useState('Todos');
 
   // Modal de envio de aviso
   const [showPublishModal, setShowPublishModal] = useState(false);
+  const [showMoreNoticeFields, setShowMoreNoticeFields] = useState(false);
   const [submittingNotice, setSubmittingNotice] = useState(false);
   const [uploadingNoticePhoto, setUploadingNoticePhoto] = useState(false);
   const [noticeTipo, setNoticeTipo] = useState<MuralNoticeType>('perdido');
@@ -98,19 +103,21 @@ export const MissingMuralPage: React.FC<MissingMuralPageProps> = ({
   const loadMural = useCallback(async () => {
     setLoadingMural(true);
     try {
-      const [pubList, mine] = await Promise.all([
+      const [pubList, mine, ownPets] = await Promise.all([
         fetchApprovedMuralNotices(),
-        user ? fetchMyMuralNotices(user.uid) : Promise.resolve([])
+        user ? fetchMyMuralNotices(user.uid) : Promise.resolve([]),
+        user ? fetchUserPets(user.uid, userData?.cpf) : Promise.resolve([])
       ]);
       setApprovedNotices(pubList);
       setMyNotices(mine);
+      setMyOwnPets(ownPets);
     } catch (err: any) {
       console.error(err);
       showToast(err?.message || 'Erro ao carregar o Mural.', 'error');
     } finally {
       setLoadingMural(false);
     }
-  }, [user, showToast]);
+  }, [user, userData?.cpf, showToast]);
 
   useEffect(() => {
     void loadMural();
@@ -125,13 +132,35 @@ export const MissingMuralPage: React.FC<MissingMuralPageProps> = ({
     }
   }, [userData]);
 
-  const handleOpenPublish = () => {
+  const openPublishWithTipo = (tipo: MuralNoticeType) => {
     if (!user) {
       showToast('Entre com seu CPF ou conta veterinária para enviar um aviso ao Mural.', 'info');
       onRequireAuth('/perdidos');
       return;
     }
+    setNoticeTipo(tipo);
+    setShowMoreNoticeFields(false);
     setShowPublishModal(true);
+  };
+
+  const handlePrefillFromOwnPet = (pet: PetRegistration) => {
+    setNoticeNome(pet.nomeAnimal);
+    setNoticeEspecie(
+      pet.especie === 'Canino' || pet.especie === 'Felino' ? pet.especie : 'Outro'
+    );
+    setNoticeRaca(pet.raca || 'SRD');
+    setNoticeSexo(pet.sexo === 'Macho' || pet.sexo === 'Fêmea' ? pet.sexo : 'Não informado');
+    setNoticePorte(
+      pet.porte === 'Pequeno' || pet.porte === 'Grande' ? pet.porte : 'Médio'
+    );
+    if (pet.bairro) setNoticeBairro(pet.bairro);
+    setNoticeChip(pet.microchip || '');
+    setNoticeFotoUrl(pet.fotoUrl || pet.fotosPet?.[0] || null);
+    setNoticeFotoSig(pet.fotoAssinatura || null);
+    if (pet.fotoAssinatura?.dominantTone) {
+      setNoticeCor(pet.fotoAssinatura.dominantTone);
+    }
+    showToast(`Dados de ${pet.nomeAnimal} preenchidos em 1 toque!`, 'success');
   };
 
   const handleNoticePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -335,19 +364,27 @@ export const MissingMuralPage: React.FC<MissingMuralPageProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="flex flex-wrap gap-2.5">
             <button
               type="button"
-              onClick={handleOpenPublish}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl font-bold text-sm text-slate-950 bg-[#F9C72C] hover:bg-[#F8BE12] shadow-sm transition-colors flex items-center justify-center gap-2"
+              onClick={() => openPublishWithTipo('perdido')}
+              className="min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-sm text-slate-950 bg-[#F9C72C] hover:bg-[#F8BE12] shadow-sm transition-colors flex items-center justify-center gap-2"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Publicar Aviso (Perdi / Encontrei)</span>
+              <span>Perdi meu Pet</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openPublishWithTipo('encontrado')}
+              className="min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-sm text-slate-900 bg-white hover:bg-slate-100 shadow-sm transition-colors flex items-center justify-center gap-2"
+            >
+              <PawPrint className="w-4 h-4 text-[#0D6838]" />
+              <span>Encontrei um Animal</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('cruzar')}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-white/15 hover:bg-white/25 border border-white/25 transition-colors flex items-center justify-center gap-2"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl font-semibold text-sm text-white bg-white/15 hover:bg-white/25 border border-white/25 transition-colors flex items-center justify-center gap-2"
             >
               <Camera className="w-4 h-4 text-emerald-300" />
               <span>Cruzar Foto com Banco</span>
@@ -596,15 +633,22 @@ export const MissingMuralPage: React.FC<MissingMuralPageProps> = ({
               <div className="flex flex-wrap justify-center gap-2.5 pt-1">
                 <button
                   type="button"
-                  onClick={handleOpenPublish}
-                  className="min-h-[44px] px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-[#0D6838] hover:bg-[#084725]"
+                  onClick={() => openPublishWithTipo('perdido')}
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl font-semibold text-sm text-white bg-[#0D6838] hover:bg-[#084725]"
                 >
-                  Enviar Aviso ao Mural
+                  Perdi meu Pet
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openPublishWithTipo('encontrado')}
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl font-semibold text-sm text-white bg-[#0B4F8A] hover:bg-[#083D6C]"
+                >
+                  Encontrei um Animal
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('cruzar')}
-                  className="min-h-[44px] px-5 py-2.5 rounded-xl font-semibold text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200"
                 >
                   Cruzar Foto no Banco
                 </button>
@@ -728,10 +772,10 @@ export const MissingMuralPage: React.FC<MissingMuralPageProps> = ({
                 <div>
                   <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-[#0B4F8A]" />
-                    <span>2. Refinar Cruzamento com Características</span>
+                    <span>2. Quer ajudar a filtrar? (Opcional)</span>
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    Opcionalmente combine espécie, cor predominante, porte e bairro para aumentar a precisão dos candidatos ranqueados.
+                    Assim que você envia a foto ao lado, o sistema já busca os animais mais parecidos. Se quiser, escolha espécie, cor ou bairro.
                   </p>
                 </div>
 
@@ -1018,9 +1062,30 @@ export const MissingMuralPage: React.FC<MissingMuralPageProps> = ({
                 </div>
               </div>
 
+              {noticeTipo === 'perdido' && myOwnPets.length > 0 && (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+                  <p className="text-xs font-bold text-emerald-950">
+                    É algum dos seus pets? Toque para preencher tudo automático:
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {myOwnPets.map((pet) => (
+                      <button
+                        type="button"
+                        key={pet.id}
+                        onClick={() => handlePrefillFromOwnPet(pet)}
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 text-xs font-bold text-slate-900 inline-flex items-center gap-2"
+                      >
+                        <PawPrint className="w-3.5 h-3.5 text-[#0D6838] shrink-0" />
+                        <span>{pet.nomeAnimal}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-                  Foto do Animal (usada no cruzamento visual)
+                  Foto do Animal (recomendada para busca visual)
                 </label>
                 {noticeFotoUrl ? (
                   <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
@@ -1095,43 +1160,6 @@ export const MissingMuralPage: React.FC<MissingMuralPageProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Porte</label>
-                  <select
-                    value={noticePorte}
-                    onChange={(e) => setNoticePorte(e.target.value as 'Pequeno' | 'Médio' | 'Grande')}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 outline-none"
-                  >
-                    <option value="Pequeno">Pequeno</option>
-                    <option value="Médio">Médio</option>
-                    <option value="Grande">Grande</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Sexo</label>
-                  <select
-                    value={noticeSexo}
-                    onChange={(e) => setNoticeSexo(e.target.value as 'Não informado' | 'Macho' | 'Fêmea')}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 outline-none"
-                  >
-                    <option value="Não informado">Não sei</option>
-                    <option value="Macho">Macho</option>
-                    <option value="Fêmea">Fêmea</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Raça</label>
-                  <input
-                    type="text"
-                    placeholder="SRD"
-                    value={noticeRaca}
-                    onChange={(e) => setNoticeRaca(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 outline-none"
-                  />
-                </div>
-              </div>
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
@@ -1169,7 +1197,7 @@ export const MissingMuralPage: React.FC<MissingMuralPageProps> = ({
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                  Local / Ponto de Referência *
+                  Onde foi visto / perdido pela última vez? *
                 </label>
                 <input
                   type="text"
@@ -1181,47 +1209,100 @@ export const MissingMuralPage: React.FC<MissingMuralPageProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                    WhatsApp / Telefone *
-                  </label>
-                  <input
-                    type="tel"
-                    inputMode="numeric"
-                    required
-                    placeholder="(47) 99999-9999"
-                    value={noticePhone}
-                    onChange={(e) => setNoticePhone(formatPhoneInput(e.target.value))}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 outline-none focus:bg-white focus:border-[#0D6838]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                    Microchip (se souber)
-                  </label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="Opcional"
-                    value={noticeChip}
-                    onChange={(e) => setNoticeChip(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-base font-mono text-slate-900 outline-none"
-                  />
-                </div>
-              </div>
-
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                  Detalhes Visuais (coleira, mancha, ferimento)
+                  WhatsApp / Telefone para Contato *
                 </label>
-                <textarea
-                  rows={2}
-                  placeholder="Ex: Usa coleira azul e tem mancha branca no peito."
-                  value={noticeCaracteristicas}
-                  onChange={(e) => setNoticeCaracteristicas(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 outline-none focus:bg-white focus:border-[#0D6838] resize-none"
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  required
+                  placeholder="(47) 99999-9999"
+                  value={noticePhone}
+                  onChange={(e) => setNoticePhone(formatPhoneInput(e.target.value))}
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 outline-none focus:bg-white focus:border-[#0D6838]"
                 />
+              </div>
+
+              {/* Detalhes extras recolhíveis para não assustar o cidadão */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setShowMoreNoticeFields((prev) => !prev)}
+                  className="w-full min-h-[44px] px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700 hover:bg-slate-100"
+                >
+                  <span>Mais detalhes: Porte, Sexo, Raça e Microchip (Opcional)</span>
+                  {showMoreNoticeFields ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </button>
+
+                {showMoreNoticeFields && (
+                  <div className="p-3.5 bg-white border-t border-slate-200 space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Porte</label>
+                        <select
+                          value={noticePorte}
+                          onChange={(e) => setNoticePorte(e.target.value as 'Pequeno' | 'Médio' | 'Grande')}
+                          className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 outline-none"
+                        >
+                          <option value="Pequeno">Pequeno</option>
+                          <option value="Médio">Médio</option>
+                          <option value="Grande">Grande</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Sexo</label>
+                        <select
+                          value={noticeSexo}
+                          onChange={(e) => setNoticeSexo(e.target.value as 'Não informado' | 'Macho' | 'Fêmea')}
+                          className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 outline-none"
+                        >
+                          <option value="Não informado">Não sei</option>
+                          <option value="Macho">Macho</option>
+                          <option value="Fêmea">Fêmea</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Raça</label>
+                        <input
+                          type="text"
+                          placeholder="SRD"
+                          value={noticeRaca}
+                          onChange={(e) => setNoticeRaca(e.target.value)}
+                          className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                          Microchip (se souber)
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          placeholder="Opcional"
+                          value={noticeChip}
+                          onChange={(e) => setNoticeChip(e.target.value)}
+                          className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-base font-mono text-slate-900 outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                          Detalhes Visuais
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Coleira azul, mancha no peito..."
+                          value={noticeCaracteristicas}
+                          onChange={(e) => setNoticeCaracteristicas(e.target.value)}
+                          className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
